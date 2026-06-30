@@ -1,0 +1,60 @@
+---
+import { getCollection } from 'astro:content';
+import BaseHead from '../../components/BaseHead.astro';
+import Footer from '../../components/Footer.astro';
+import FormattedDate from '../../components/FormattedDate.astro';
+import Header from '../../components/Header.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+
+const posts = (await getCollection('typ', ({ data }) => !data.draft)).sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={`Typst posts — ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
+		<style>
+			main { width: 720px; max-width: calc(100% - 2em); margin: auto; padding: 3em 1em; }
+			ul { list-style: none; padding: 0; }
+			li {
+				padding: 0.8em 0;
+				border-bottom: 1px solid rgb(var(--gray-light));
+			}
+			li:last-child { border-bottom: none; }
+			li a { color: rgb(var(--black)); text-decoration: none; }
+			li a:hover { color: var(--accent); }
+			.title { font-size: 1.2em; font-weight: 700; }
+			.date { color: rgb(var(--gray)); font-size: 0.9em; }
+			.desc { color: rgb(var(--gray-dark)); margin-top: 0.2em; }
+			.empty { color: rgb(var(--gray)); font-style: italic; }
+		</style>
+	</head>
+	<body>
+		<Header />
+		<main>
+			<h1>Typst posts</h1>
+			<p>Articles compiled from <code>.typ</code> via <a href="https://www.npmjs.com/package/@isomtop/tyhtml">tyhtml</a>.</p>
+
+			{posts.length === 0 && <p class="empty">No published typst posts yet.</p>}
+
+			<ul>
+				{posts.map((post) => (
+					<li>
+						<a href={`/typ/${post.id}/`}>
+							<div class="title">{post.data.title}</div>
+							{post.data.description && <div class="desc">{post.data.description}</div>}
+							<div class="date"><FormattedDate date={post.data.pubDate} /></div>
+						</a>
+					</li>
+				))}
+			</ul>
+
+			<p style="margin-top: 2rem;">
+				<a href="/">← Back to all posts</a>
+			</p>
+		</main>
+		<Footer />
+	</body>
+</html>
